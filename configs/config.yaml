@@ -1,0 +1,129 @@
+# Video Trimming Backend - Configuration File
+# All settings for offline video processing and scoring
+
+offline_mode: true
+
+input:
+  supported_formats: [mp4, avi, mov, mkv, asf]
+  max_file_size_gb: 10
+
+preprocessing:
+  frame_sampling_fps: 2  # Lower for laptop efficiency
+  resize_resolution: [960, 540]  # Downsample for faster processing
+  grayscale_motion_detection: false  # Must be false for people detection to work
+
+motion_detection:
+  algorithm: MOG2  # Lightweight, CPU-friendly
+  sensitivity: 0.7
+  min_motion_duration_sec: 2
+  merge_window_sec: 5
+
+ml_models:
+  models_directory: ./models  # Local directory
+  object_detection:
+    model: yolov8n  # Nano version for laptop
+    model_path: ./models/yolov8n.pt
+    confidence_threshold: 0.5  # Lower threshold to detect more people
+    device: cpu  # Laptop CPU only
+    input_size: 384  # Smaller input for speed
+  activity_recognition:
+    model: x3d_s  # Small model
+    model_path: ./models/x3d_s.pyth
+    confidence_threshold: 0.6
+    batch_size: 4  # Small batch for RAM efficiency
+    frame_skip: 2  # Process every 2nd frame
+
+# Event taxonomy with base scores
+event_types:
+  security:
+    theft: 100
+    aggressive_behavior: 95
+    slip_fall: 95
+    vandalism: 90
+    unauthorized_access: 90
+    loitering: 85
+  crowd:
+    crowd_formation: 85
+    high_traffic: 80
+    rush_hour: 75
+    empty_store: 70
+  customer_service:
+    assistance_request: 75
+    queue_formation: 70
+    checkout: 65
+    staff_interaction: 65
+    return_exchange: 60
+  operational:
+    spill_cleanup: 70
+    equipment_issue: 65
+    delivery: 55
+    restocking: 50
+    store_opening_closing: 50
+  customer_activity:
+    abandoned_cart: 50
+    product_comparison: 45
+    dwell_time: 40
+    browsing: 60
+    entry_exit: 85
+  routine:
+    cleaning: 25
+    walkthrough: 20
+    normal_traffic: 10
+
+# Scoring weights (must sum to 1.0)
+scoring:
+  weights:
+    event_type: 0.40
+    motion_intensity: 0.15
+    duration: 0.10
+    people_count: 0.15
+    ml_confidence: 0.10
+    time_of_day: 0.10
+
+  # Time-of-day bonuses
+  time_bonuses:
+    after_hours: 20  # Store closed
+    peak_hours: 10  # Lunch, evening rush
+    opening_closing: 10
+    overnight: 15
+    regular_hours: 0
+
+  # Priority thresholds
+  priority_thresholds:
+    critical: 85
+    high: 70
+    medium: 50
+    low: 30
+    minimal: 0
+
+event_detection:
+  min_confidence: 0.6
+  deduplication_window_sec: 10
+  min_event_score: 30  # Filter out very low scores
+  max_clips: 100  # Limit total clips
+
+snippet_extraction:
+  duration_sec: 15
+  context_before_sec: 5
+  context_after_sec: 10
+  output_format: mp4
+  encoding:
+    codec: h264
+    quality: 25  # CRF value (higher = smaller file)
+    preset: faster  # CPU-friendly preset
+    resolution: original  # or downsample to 720p
+  include_score_in_filename: true
+  include_timestamp_overlay: false
+
+output:
+  folder_structure: organized
+  generate_thumbnails: true
+  thumbnail_size: [320, 180]
+  csv_format: detailed  # Include all scoring parameters
+  sort_by_score: true  # Sort clips by final score
+  include_summary: true
+
+performance:
+  max_memory_usage_gb: 4  # Laptop RAM limit
+  cpu_threads: 4  # Adjust based on laptop cores
+  chunk_size_frames: 500  # Process video in chunks

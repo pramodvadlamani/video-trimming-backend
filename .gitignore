@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Models (large files, download separately)
+models/*.pt
+models/*.pth
+models/*.pyth
+models/*.onnx
+
+# Output
+output/
+output_*/
+logs/*.log
+
+# Video files (too large for git)
+*.asf
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wmv
+
+# Temporary files
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+.env.local
